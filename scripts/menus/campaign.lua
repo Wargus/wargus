@@ -111,6 +111,11 @@ function Briefing(title, objs, bg, text, voices)
   SetGameSpeed(speed)
 end
 
+function BriefingLoadGame(title, objs, bg, text, voices)
+  -- Remember objectives for "Scenario Objectives" menu
+  Objectives = objs
+end
+
 function GetCampaignState(campaign)
   -- Loaded saved game could have other old state
   -- Make sure that we use saved state from config file
