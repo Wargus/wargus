@@ -3,7 +3,7 @@ function LoadGame(s)
   currentCampaign = nil
   local loop = true
   local origBriefing = Briefing
-  Briefing = function() end
+  Briefing = BriefingLoadGame
 
   while (loop) do
     InitGameVariables()
