@@ -99,6 +99,17 @@ static char* ArchiveDir;
 */
 static int CDType;
 
+/**
+**  Russian localization archive (War2Patch.mpq) found next to the Warcraft II data.
+*/
+static bool HasWar2Patch = false;
+static char War2PatchPath[8192] = {'\0'};
+
+/**
+**  Whether the strings currently converted by ConvertString use CP1251.
+*/
+static bool TextUsesCp1251 = false;
+
 // Width of game font
 static int game_font_width;
 
@@ -568,6 +579,104 @@ int ExtractMPQFile(char *szArchiveName, char *szArchivedFile, char *szFileName, 
 		SFileCloseArchive(hMpq);
 
 	return nError;
+}
+
+/**
+**  Case insensitive prefix check.
+*/
+static bool StartsWithNoCase(const char* str, const char* prefix)
+{
+	while (*prefix) {
+		if (tolower((unsigned char)*str) != tolower((unsigned char)*prefix)) {
+			return false;
+		}
+		++str;
+		++prefix;
+	}
+	return true;
+}
+
+/**
+**  Try to extract a file from War2Patch.mpq (Russian localization of the English
+**  Battle.net Edition).
+*/
+static bool ExtractFromWar2Patch(const char* arcfile, const char* extract)
+{
+	if (!HasWar2Patch || arcfile == nullptr) {
+		return false;
+	}
+	// War2Patch.mpq only overrides text tables (Rez\*.tbl); skip it for other files.
+	size_t len = strlen(arcfile);
+	if (len < 4 || !StartsWithNoCase(arcfile + len - 4, ".tbl")) {
+		return false;
+	}
+	if (ExtractMPQFile(War2PatchPath, (char*)arcfile, (char*)extract, false) == 0) {
+		printf("Using Russian localization file %s from %s\n", arcfile, War2PatchPath);
+		return true;
+	}
+	return false;
+}
+
+/**
+**  The Russian Battle.net Edition keeps its localized unit and campaign voices
+**  outside of the MPQ archives (GameSFX and Speech directories). Prefer these
+**  files when they are present next to the original game data.
+*/
+static bool CopyLocalizedAudio(const char* arcfile, const char* extract)
+{
+	if (!HasWar2Patch || arcfile == nullptr) {
+		return false;
+	}
+	char relative[8192];
+	const char* rel = nullptr;
+	if (StartsWithNoCase(arcfile, "Gamesfx\\")) {
+		snprintf(relative, sizeof(relative), "GameSFX\\%s", arcfile + 8);
+		rel = relative;
+	} else if (StartsWithNoCase(arcfile, "Speech\\")) {
+		rel = arcfile;
+	} else {
+		return false;
+	}
+	char candidates[2][8192];
+	snprintf(candidates[0], sizeof(candidates[0]), "%s/%s", ArchiveDir, rel);
+	snprintf(candidates[1], sizeof(candidates[1]), "%s/%s", ArchiveDir, arcfile);
+	const char* local = nullptr;
+	struct stat st;
+	for (int i = 0; i < 2 && local == nullptr; ++i) {
+		for (char* p = candidates[i]; *p; ++p) {
+			if (*p == '\\') {
+				*p = '/';
+			}
+		}
+		if (stat(candidates[i], &st) == 0 &&
+#ifdef WIN32
+		    !(st.st_mode & _S_IFDIR)
+#else
+		    !S_ISDIR(st.st_mode)
+#endif
+		) {
+			local = candidates[i];
+		}
+	}
+	if (local == nullptr) {
+		return false;
+	}
+	std::ifstream in(local, std::ios::binary);
+	if (!in) {
+		return false;
+	}
+	CheckPath(extract);
+	std::ofstream out(extract, std::ios::binary);
+	if (!out) {
+		return false;
+	}
+	out << in.rdbuf();
+	out.close();
+	if (!out) {
+		return false;
+	}
+	printf("Using Russian voice file %s for %s\n", local, arcfile);
+	return true;
 }
 #endif
 
@@ -2198,6 +2307,41 @@ static const char *cp866_to_utf8[] = {
         "\xc2\xb0", "\xe2\x88\x99",     "\xc2\xb7", "\xe2\x88\x9a", "\xe2\x84\x96",     "\xc2\xa4", "\xe2\x96\xa0",     "\xc2\xa0", // 0xf8
 };
 
+static const char *cp1251_to_utf8[] = {
+    "\x00"          , "\x01"          , "\x02"          , "\x03"          , "\x04"          , "\x05"          , "\x06"          , "\x07"          , // 0x00
+    "\x08"          , "\t"            , "\n"            , "\x0b"          , "\x0c"          , "\r"            , "\x0e"          , "\x0f"          , // 0x08
+    "\x10"          , "\x11"          , "\x12"          , "\x13"          , "\x14"          , "\x15"          , "\x16"          , "\x17"          , // 0x10
+    "\x18"          , "\x19"          , "\x1a"          , "\x1b"          , "\x1c"          , "\x1d"          , "\x1e"          , "\x1f"          , // 0x18
+    " "             , "!"             , "\""            , "#"             , "$"             , "%"             , "&"             , "'"             , // 0x20
+    "("             , ")"             , "*"             , "+"             , ","             , "-"             , "."             , "/"             , // 0x28
+    "0"             , "1"             , "2"             , "3"             , "4"             , "5"             , "6"             , "7"             , // 0x30
+    "8"             , "9"             , ":"             , ";"             , "<"             , "="             , ">"             , "?"             , // 0x38
+    "@"             , "A"             , "B"             , "C"             , "D"             , "E"             , "F"             , "G"             , // 0x40
+    "H"             , "I"             , "J"             , "K"             , "L"             , "M"             , "N"             , "O"             , // 0x48
+    "P"             , "Q"             , "R"             , "S"             , "T"             , "U"             , "V"             , "W"             , // 0x50
+    "X"             , "Y"             , "Z"             , "["             , "\\"            , "]"             , "^"             , "_"             , // 0x58
+    "`"             , "a"             , "b"             , "c"             , "d"             , "e"             , "f"             , "g"             , // 0x60
+    "h"             , "i"             , "j"             , "k"             , "l"             , "m"             , "n"             , "o"             , // 0x68
+    "p"             , "q"             , "r"             , "s"             , "t"             , "u"             , "v"             , "w"             , // 0x70
+    "x"             , "y"             , "z"             , "{"             , "|"             , "}"             , "~"             , "\x7f"          , // 0x78
+    "\xd0\x82"      , "\xd0\x83"      , "\xe2\x80\x9a"  , "\xd1\x93"      , "\xe2\x80\x9e"  , "\xe2\x80\xa6"  , "\xe2\x80\xa0"  , "\xe2\x80\xa1"  , // 0x80
+    "\xe2\x82\xac"  , "\xe2\x80\xb0"  , "\xd0\x89"      , "\xe2\x80\xb9"  , "\xd0\x8a"      , "\xd0\x8c"      , "\xd0\x8b"      , "\xd0\x8f"      , // 0x88
+    "\xd1\x92"      , "\xe2\x80\x98"  , "\xe2\x80\x99"  , "\xe2\x80\x9c"  , "\xe2\x80\x9d"  , "\xe2\x80\xa2"  , "\xe2\x80\x93"  , "\xe2\x80\x94"  , // 0x90
+    "\xef\xbf\xbd"  , "\xe2\x84\xa2"  , "\xd1\x99"      , "\xe2\x80\xba"  , "\xd1\x9a"      , "\xd1\x9c"      , "\xd1\x9b"      , "\xd1\x9f"      , // 0x98
+    "\xc2\xa0"      , "\xd0\x8e"      , "\xd1\x9e"      , "\xd0\x88"      , "\xc2\xa4"      , "\xd2\x90"      , "\xc2\xa6"      , "\xc2\xa7"      , // 0xa0
+    "\xd0\x81"      , "\xc2\xa9"      , "\xd0\x84"      , "\xc2\xab"      , "\xc2\xac"      , "\xc2\xad"      , "\xc2\xae"      , "\xd0\x87"      , // 0xa8
+    "\xc2\xb0"      , "\xc2\xb1"      , "\xd0\x86"      , "\xd1\x96"      , "\xd2\x91"      , "\xc2\xb5"      , "\xc2\xb6"      , "\xc2\xb7"      , // 0xb0
+    "\xd1\x91"      , "\xe2\x84\x96"  , "\xd1\x94"      , "\xc2\xbb"      , "\xd1\x98"      , "\xd0\x85"      , "\xd1\x95"      , "\xd1\x97"      , // 0xb8
+    "\xd0\x90"      , "\xd0\x91"      , "\xd0\x92"      , "\xd0\x93"      , "\xd0\x94"      , "\xd0\x95"      , "\xd0\x96"      , "\xd0\x97"      , // 0xc0
+    "\xd0\x98"      , "\xd0\x99"      , "\xd0\x9a"      , "\xd0\x9b"      , "\xd0\x9c"      , "\xd0\x9d"      , "\xd0\x9e"      , "\xd0\x9f"      , // 0xc8
+    "\xd0\xa0"      , "\xd0\xa1"      , "\xd0\xa2"      , "\xd0\xa3"      , "\xd0\xa4"      , "\xd0\xa5"      , "\xd0\xa6"      , "\xd0\xa7"      , // 0xd0
+    "\xd0\xa8"      , "\xd0\xa9"      , "\xd0\xaa"      , "\xd0\xab"      , "\xd0\xac"      , "\xd0\xad"      , "\xd0\xae"      , "\xd0\xaf"      , // 0xd8
+    "\xd0\xb0"      , "\xd0\xb1"      , "\xd0\xb2"      , "\xd0\xb3"      , "\xd0\xb4"      , "\xd0\xb5"      , "\xd0\xb6"      , "\xd0\xb7"      , // 0xe0
+    "\xd0\xb8"      , "\xd0\xb9"      , "\xd0\xba"      , "\xd0\xbb"      , "\xd0\xbc"      , "\xd0\xbd"      , "\xd0\xbe"      , "\xd0\xbf"      , // 0xe8
+    "\xd1\x80"      , "\xd1\x81"      , "\xd1\x82"      , "\xd1\x83"      , "\xd1\x84"      , "\xd1\x85"      , "\xd1\x86"      , "\xd1\x87"      , // 0xf0
+    "\xd1\x88"      , "\xd1\x89"      , "\xd1\x8a"      , "\xd1\x8b"      , "\xd1\x8c"      , "\xd1\x8d"      , "\xd1\x8e"      , "\xd1\x8f"      , // 0xf8
+};
+
 /**
 **  Convert a string to utf8 format
 **  Note: this isn't a true conversion, buf could be any character set
@@ -2217,7 +2361,13 @@ unsigned char *ConvertString(unsigned char *inputBuffer, size_t len)
 
 	for (size_t i = 0; i < len; ++i, ++buf) {
 		if (*buf > 0x7f) {
-			if (CDType & (CD_RUSSIAN)) {
+			if (TextUsesCp1251) {
+				// Russian Battle.net Edition localization (War2Patch.mpq)
+				const char *replacement = cp1251_to_utf8[*buf];
+				for (size_t j = 0; j < strlen(replacement); j++) {
+					*p++ = replacement[j];
+				}
+			} else if (CDType & (CD_RUSSIAN)) {
 				// CP866
 				const char *replacement = cp866_to_utf8[*buf];
 				for (size_t j = 0; j < strlen(replacement); j++) {
@@ -2994,6 +3144,22 @@ int main(int argc, char** argv)
 #endif
 	}
 
+#ifdef USE_STORMLIB
+	if (CDType & CD_BNE) {
+		const char* patchNames[] = {"War2Patch.mpq", "war2patch.mpq", "WAR2PATCH.MPQ"};
+		struct stat patchStat;
+		for (int i = 0; i < 3; ++i) {
+			snprintf(buf, sizeof(buf), "%s/%s", ArchiveDir, patchNames[i]);
+			if (stat(buf, &patchStat) == 0) {
+				strncpy(War2PatchPath, buf, sizeof(War2PatchPath) - 1);
+				HasWar2Patch = true;
+				printf("Found Russian localization archive \"%s\"\n", War2PatchPath);
+				break;
+			}
+		}
+	}
+#endif
+
 	printf("Extract from \"%s\" to \"%s\"\n", ArchiveDir, Dir);
 	printf("Please be patient, the data may take a couple of minutes to extract...\n");
 	fflush(stdout);
@@ -3171,9 +3337,22 @@ int main(int argc, char** argv)
 					default:
 						break;
 				}
-				if (ExtractMPQFile(mpqfile, (char*)Todo[u].ArcFile, extract, false)) {
+				{
+				bool usedLocalization = false;
+				bool fromPatch = false;
+				if (HasWar2Patch) {
+					if (CopyLocalizedAudio(Todo[u].ArcFile, extract)) {
+						usedLocalization = true;
+					} else if (ExtractFromWar2Patch(Todo[u].ArcFile, extract)) {
+						usedLocalization = true;
+						fromPatch = true;
+					}
+				}
+				if (!usedLocalization && ExtractMPQFile(mpqfile, (char*)Todo[u].ArcFile, extract, false)) {
 					printf("Failed to extract \"%s\"\n", (char*)Todo[u].ArcFile);
 				}
+				bool prevCp1251 = TextUsesCp1251;
+				TextUsesCp1251 = fromPatch;
 				switch (Todo[u].Arg2) { // same mapping as outer loop
 					case 'S':
 						{
@@ -3283,6 +3462,8 @@ int main(int argc, char** argv)
 						break;
 					default:
 						break;
+				}
+				TextUsesCp1251 = prevCp1251;
 				}
 #endif
 				break;
@@ -3397,9 +3578,12 @@ int main(int argc, char** argv)
 		fprintf(f, "wargus.bne = false\n");
 	}
 	fprintf(f, "wargus.game_font_width = %d\n", game_font_width);
+	fprintf(f, "wargus.russian_data = %s\n", HasWar2Patch ? "true" : "false");
 	if (CDType & CD_RUSSIAN) {
+		fprintf(f, "wargus.cyrillic_fonts = true\n");
 		fprintf(f, "SetFontCodePage(866)\n");
 	} else {
+		fprintf(f, "wargus.cyrillic_fonts = false\n");
 		fprintf(f, "SetFontCodePage(437)\n");
 	}
 

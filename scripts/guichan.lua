@@ -1700,29 +1700,54 @@ function RunModCampaignGameMenu()
      if btn and prefix then
         if prefix ~= currentPrefix then
            currentPrefix = prefix
-           local label = menu:addLabel(currentPrefix, Video.Width / 2, offy + 104 + 36*lastCampaign)
+           local label = menu:addLabel(_(currentPrefix), Video.Width / 2, offy + 104 + 36*lastCampaign)
            label:setAlignment(MultiLineLabel.CENTER)
            lastCampaign = lastCampaign + 0.5
         end
      else
         btn = f
      end
+     local rawcaption = btn
+     btn = _(btn)
      local accell = ""
-     for idx=1,#btn do
-        local used = false
-        accell = string.lower(string.sub(btn, idx, idx))
-        for _,usedAccel in ipairs(usedAccellerators) do
-           if usedAccel == accell then
-              used = true
+     if btn == rawcaption then
+        -- Untranslated (ASCII) caption: mark an accelerator letter inside it.
+        for idx=1,#btn do
+           local used = false
+           accell = string.lower(string.sub(btn, idx, idx))
+           for _,usedAccel in ipairs(usedAccellerators) do
+              if usedAccel == accell then
+                 used = true
+                 break
+              end
+           end
+           if not used then
+              table.insert(usedAccellerators, accell)
+              btn = string.sub(btn, 1, idx - 1) .. "~!" .. string.sub(btn, idx)
               break
+           else
+              accell = ""
            end
         end
-        if not used then
-           table.insert(usedAccellerators, accell)
-           btn = string.sub(btn, 1, idx - 1) .. "~!" .. string.sub(btn, idx)
-           break
-        else
-           accell = ""
+     else
+        -- Translated captions are UTF-8 multi-byte strings, so take the keyboard
+        -- shortcut from the original ASCII caption instead of splitting characters.
+        for idx=1,#rawcaption do
+           local c = string.lower(string.sub(rawcaption, idx, idx))
+           if c:match("^[a-z]$") then
+              local used = false
+              for _,usedAccel in ipairs(usedAccellerators) do
+                 if usedAccel == c then
+                    used = true
+                    break
+                 end
+              end
+              if not used then
+                 table.insert(usedAccellerators, c)
+                 accell = c
+                 break
+              end
+           end
         end
      end
      menu:addFullButton(btn, accell, offx + 208, offy + 104 + 36*lastCampaign, function()
