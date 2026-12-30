@@ -28,10 +28,7 @@ float _placeholder26;
 };
 vec4 _oPosition1;
 vec4 _r0006;
-COMPAT_ATTRIBUTE vec4 gl_Vertex;
-COMPAT_ATTRIBUTE vec4 COLOR;
 COMPAT_VARYING vec4 COL0;
-COMPAT_ATTRIBUTE vec4 gl_MultiTexCoord0;
 COMPAT_VARYING vec4 TEX0;
  
 uniform int FrameDirection;
@@ -48,10 +45,10 @@ void main()
     _r0006 = _r0006 + gl_Vertex.z*gl_ModelViewProjectionMatrix[2];
     _r0006 = _r0006 + gl_Vertex.w*gl_ModelViewProjectionMatrix[3];
     _oPosition1 = _r0006;
-    _oColor = COLOR;
+    _oColor = gl_Color;
     _oTexCoord = gl_MultiTexCoord0.xy;
     gl_Position = _r0006;
-    COL0 = COLOR;
+    COL0 = gl_Color;
     TEX0.xy = gl_MultiTexCoord0.xy;
 } 
 #elif defined(FRAGMENT)

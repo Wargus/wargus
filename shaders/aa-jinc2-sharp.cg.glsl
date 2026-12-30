@@ -35,9 +35,6 @@ struct out_vertex {
 };
 out_vertex _ret_0;
 vec4 _r0008;
-COMPAT_ATTRIBUTE vec4 gl_Vertex;
-COMPAT_ATTRIBUTE vec4 COLOR;
-COMPAT_ATTRIBUTE vec4 gl_MultiTexCoord0;
 COMPAT_VARYING vec4 COL0;
 COMPAT_VARYING vec4 TEX0;
  
@@ -53,10 +50,10 @@ void main()
     _r0008 = _r0008 + gl_Vertex.z*gl_ModelViewProjectionMatrix[2];
     _r0008 = _r0008 + gl_Vertex.w*gl_ModelViewProjectionMatrix[3];
     _ret_0._position1 = _r0008;
-    _ret_0._color1 = COLOR;
+    _ret_0._color1 = gl_Color;
     _ret_0._texCoord = gl_MultiTexCoord0.xy;
     gl_Position = _r0008;
-    COL0 = COLOR;
+    COL0 = gl_Color;
     TEX0.xy = gl_MultiTexCoord0.xy;
     return;
     COL0 = _ret_0._color1;

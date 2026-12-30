@@ -51,9 +51,6 @@ out_vertex _ret_0;
 input_dummy _IN1;
 vec4 _r0009;
 vec4 _v0009;
-COMPAT_ATTRIBUTE vec4 gl_Vertex;
-COMPAT_ATTRIBUTE vec4 COLOR;
-COMPAT_ATTRIBUTE vec4 gl_MultiTexCoord0;
 COMPAT_VARYING vec4 COL0;
 COMPAT_VARYING vec4 TEX0;
 COMPAT_VARYING vec4 TEX1;
@@ -90,7 +87,7 @@ void main()
     _OUT._t6 = _texCoord.xyyy + vec4(float((-2.00000000E+00*_ps.x)), float(-_ps.y), 0.00000000E+00, float(_ps.y));
     _OUT._t7 = _texCoord.xyyy + vec4(float((2.00000000E+00*_ps.x)), float(-_ps.y), 0.00000000E+00, float(_ps.y));
     _ret_0._position1 = _OUT._position1;
-    _ret_0._color1 = COLOR;
+    _ret_0._color1 = gl_Color;
     _ret_0._texCoord2 = _texCoord;
     _ret_0._t1 = _OUT._t1;
     _ret_0._t2 = _OUT._t2;
@@ -100,7 +97,7 @@ void main()
     _ret_0._t6 = _OUT._t6;
     _ret_0._t7 = _OUT._t7;
     gl_Position = _OUT._position1;
-    COL0 = COLOR;
+    COL0 = gl_Color;
     TEX0.xy = _texCoord;
     TEX1 = _OUT._t1;
     TEX2 = _OUT._t2;

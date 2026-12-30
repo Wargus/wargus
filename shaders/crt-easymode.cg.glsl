@@ -27,8 +27,6 @@ struct input_dummy {
 };
 vec4 _oPosition1;
 vec4 _r0005;
-COMPAT_ATTRIBUTE vec4 gl_Vertex;
-COMPAT_ATTRIBUTE vec4 gl_MultiTexCoord0;
 COMPAT_VARYING vec4 TEX0;
  
 uniform int FrameDirection;
