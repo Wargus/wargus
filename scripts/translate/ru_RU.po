@@ -3195,3 +3195,20 @@ msgstr "Вы можете выбрать всех видимых в данный
 #: menus/options.lua:416
 msgid "ellipse"
 msgstr "эллипс"
+
+#: menus/options.lua:767
+msgid "UI Scale:"
+msgstr "Масштаб интерфейса:"
+
+#: menus/options.lua:792
+msgid "Filter:"
+msgstr "Фильтр:"
+
+msgid "Auto"
+msgstr "Авто"
+
+msgid "Nearest"
+msgstr "Пиксельный"
+
+msgid "Linear"
+msgstr "Линейный"
