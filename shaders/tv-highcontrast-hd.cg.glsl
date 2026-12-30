@@ -31,9 +31,6 @@ struct input_dummy {
 };
 vec4 _oPosition1;
 vec4 _r0005;
-COMPAT_ATTRIBUTE vec4 gl_Vertex;
-COMPAT_ATTRIBUTE vec4 COLOR;
-COMPAT_ATTRIBUTE vec4 gl_MultiTexCoord0;
 COMPAT_VARYING vec4 COL0;
 COMPAT_VARYING vec4 TEX0;
  
@@ -51,10 +48,10 @@ void main()
     _r0005 = _r0005 + gl_Vertex.z*gl_ModelViewProjectionMatrix[2];
     _r0005 = _r0005 + gl_Vertex.w*gl_ModelViewProjectionMatrix[3];
     _oPosition1 = _r0005;
-    _oColor = COLOR;
+    _oColor = gl_Color;
     _otexCoord = gl_MultiTexCoord0.xy;
     gl_Position = _r0005;
-    COL0 = COLOR;
+    COL0 = gl_Color;
     TEX0.xy = gl_MultiTexCoord0.xy;
 } 
 #elif defined(FRAGMENT)

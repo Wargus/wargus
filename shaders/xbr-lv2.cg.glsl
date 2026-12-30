@@ -46,9 +46,6 @@ struct out_vertex {
 out_vertex _ret_0;
 input_dummy _IN1;
 vec4 _r0006;
-COMPAT_ATTRIBUTE vec4 gl_Vertex;
-COMPAT_ATTRIBUTE vec4 COLOR;
-COMPAT_ATTRIBUTE vec4 gl_MultiTexCoord0;
 COMPAT_VARYING vec4 COL0;
 COMPAT_VARYING vec4 TEX0;
 COMPAT_VARYING vec4 TEX1;
@@ -81,7 +78,7 @@ void main()
     _OUT._t6 = gl_MultiTexCoord0.xyyy + vec4(-2.00000000E+00*_ps.x, -_ps.y, 0.00000000E+00, _ps.y);
     _OUT._t7 = gl_MultiTexCoord0.xyyy + vec4(2.00000000E+00*_ps.x, -_ps.y, 0.00000000E+00, _ps.y);
     _ret_0._position1 = _r0006;
-    _ret_0._color1 = COLOR;
+    _ret_0._color1 = gl_Color;
     _ret_0._texCoord1 = gl_MultiTexCoord0.xy;
     _ret_0._t1 = _OUT._t1;
     _ret_0._t2 = _OUT._t2;
@@ -91,7 +88,7 @@ void main()
     _ret_0._t6 = _OUT._t6;
     _ret_0._t7 = _OUT._t7;
     gl_Position = _r0006;
-    COL0 = COLOR;
+    COL0 = gl_Color;
     TEX0.xy = gl_MultiTexCoord0.xy;
     TEX1 = _OUT._t1;
     TEX2 = _OUT._t2;
