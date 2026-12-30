@@ -349,49 +349,45 @@ msgstr "esc"
 
 #: action/action_build.cpp:356
 msgid "%s has rebuilt a base, and will no longer be revealed!"
-msgstr ""
+msgstr "%s восстановил базу и больше не будет виден!"
 
 #: action/action_build.cpp:358
 msgid "You have rebuilt a base, and will no longer be revealed!"
-msgstr ""
+msgstr "Вы восстановили базу и больше не будете видны!"
 
 #: editor/editloop.cpp:1287
-#, fuzzy
 msgid "Unit cannot be placed here."
-msgstr "Вы не можете создать здесь этот юнит"
+msgstr "Юнита нельзя разместить здесь."
 
 #: map/script_map.cpp:848
-#, fuzzy
 msgid "Tileset '%s'"
-msgstr "Тайлсет `%s'"
+msgstr "Тайлсет '%s'"
 
 #: stratagus/mainloop.cpp:312
 msgid "Autosave"
-msgstr ""
+msgstr "Автосохранение"
 
 #: stratagus/player.cpp:1216
 msgid "%s has not rebuilt their base and is being revealed!"
-msgstr ""
+msgstr "%s не восстановил базу и теперь будет виден!"
 
 #: stratagus/player.cpp:1218
 msgid "You have not rebuilt your base and have been revealed!"
-msgstr ""
+msgstr "Вы не восстановили базу и теперь видимы!"
 
 #: ui/interface.cpp:122
-#, fuzzy
 msgid "MESSAGE:%s"
-msgstr "СООБЩЕНИЕ:%s~!_"
+msgstr "СООБЩЕНИЕ:%s"
 
 #: unit/unit.cpp:1402
 msgid "%s has lost their last base, and will be revealed in thirty seconds!"
-msgstr ""
+msgstr "%s потерял последнюю базу и будет виден через тридцать секунд!"
 
 #: unit/unit.cpp:1404
 msgid "You have lost your last base, and will be revealed in thirty seconds!"
-msgstr ""
+msgstr "Вы потеряли последнюю базу и будете видны через тридцать секунд!"
 
 #: unit/unit_draw.cpp:348
-#, fuzzy
 msgid "Decorations '%s'"
-msgstr "Декорация `%s'"
+msgstr "Декорации '%s'"
 
