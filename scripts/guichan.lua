@@ -690,6 +690,9 @@ end
     if (callback ~= nil) then b:setActionCallback(function(s) callback(b, s) end) end
     if initState then b:setMarked(initState) end
     b:setFont(Fonts["game"])
+    if b.adjustSize then
+      b:adjustSize()
+    end
     self:add(b, x, y)
     return b
   end
