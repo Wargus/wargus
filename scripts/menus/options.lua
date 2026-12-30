@@ -196,9 +196,9 @@ function RunGameSoundOptionsMenu()
 end
 
 function RunPreferencesMenu()
-   local menu = WarGameMenu(panel(5))
-   menu:resize(352, 352)
-   menu:addLabel(_("Preferences"), 352 / 2, 11, Fonts["large"], true)
+   local menu = WarGameMenu(panel(5), 400, 352)
+   menu:resize(400, 352)
+   menu:addLabel(_("Preferences"), 400 / 2, 11, Fonts["large"], true)
    
    local row = 2;
    local showHotkeys = menu:addImageCheckBox(_("Show Hotkeys"), 10, 10 + 18 * row,  offi, offi2, oni, oni2,
@@ -410,7 +410,7 @@ function RunPreferencesMenu()
 
    menu:addLabel(_("~!* - requires restart"), 10, 10 + 18 * 16, Fonts["game"], false)
 
-   menu:addHalfButton("~!OK", "o", 206, 352 - 40,
+   menu:addHalfButton("~!OK", "o", 230, 352 - 40,
 		      function()
 			 wc2.preferences.GrabMouse = GetGrabMouse()
 			 wc2.preferences.ShowCommandKey = UI.ButtonPanel.ShowCommandKey
@@ -440,7 +440,7 @@ function RunPreferencesMenu()
 			 menu:stop(1)
    end)
 
-   menu:addHalfButton(_("Cancel (~<Esc~>)"), "escape", 40, 352 - 40,
+   menu:addHalfButton(_("Cancel (~<Esc~>)"), "escape", 64, 352 - 40,
 		      function()
 			 menu:stop()
    end)
