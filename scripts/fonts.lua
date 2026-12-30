@@ -29,26 +29,27 @@
 
 -- The Russian translation needs Cyrillic glyphs. Data extracted from Warcraft II
 -- releases that do not have a Russian localization only ships CP437 fonts, which
--- have no Cyrillic glyphs. In that case use the bundled CP866 fonts instead.
--- (For Russian data, extraction sets wargus.cyrillic_fonts and the CP866
--- FontCodePage in wc2-config.lua.)
+-- have no Cyrillic glyphs. In that case use the bundled CP866 fonts from
+-- contrib/fonts/ru instead. (For Russian data, extraction sets
+-- wargus.cyrillic_fonts and the CP866 FontCodePage in wc2-config.lua.)
 local useBundledCyrillicFonts = wc2 and wc2.preferences
   and wc2.preferences.GameTranslation == "scripts/translate/ru_RU.po"
   and not wargus.cyrillic_fonts
 
 if useBundledCyrillicFonts then
   SetFontCodePage(866)
-  CFont:New("large", CGraphic:New("ui/fonts/ru/large.png", 17, 17))
-  CFont:New("small", CGraphic:New("ui/fonts/ru/small.png", 7, 6))
-  CFont:New("game", CGraphic:New("ui/fonts/ru/game.png", 13, 14))
+  CFont:New("large", CGraphic:New("contrib/fonts/ru/large.png", 17, 17))
+  CFont:New("small", CGraphic:New("contrib/fonts/ru/small.png", 7, 6))
+  CFont:New("game", CGraphic:New("contrib/fonts/ru/game.png", 13, 14))
+  CFont:New("small-title", CGraphic:New("contrib/fonts/ru/small-title.png", 32, 35))
+  CFont:New("large-title", CGraphic:New("contrib/fonts/ru/large-title.png", 52, 50))
 else
   CFont:New("large", CGraphic:New("ui/fonts/large.png", 17, 17))
   CFont:New("small", CGraphic:New("ui/fonts/small.png", 7, 6))
   CFont:New("game", CGraphic:New("ui/fonts/game.png", wargus.game_font_width, 14))
+  CFont:New("small-title", CGraphic:New("ui/fonts/small_episode_titles.png", 32, 35))
+  CFont:New("large-title", CGraphic:New("ui/fonts/large_episode_titles.png", 52, 50))
 end
-
-CFont:New("small-title", CGraphic:New("ui/fonts/small_episode_titles.png", 32, 35))
-CFont:New("large-title", CGraphic:New("ui/fonts/large_episode_titles.png", 52, 50))
 
 --	FIXME: only yellow, white, and grey are correct.
 
