@@ -386,6 +386,57 @@ local function CompleteMissingValues(table, defaultTable)
  end
 end
 
+UIScaleSteps = {1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8}
+
+-- Pick the effective UI scale from the physical resolution and requested scale.
+-- Requested 0 (or nil) means automatic: the largest step that keeps at least a
+-- 640x480 logical canvas so that all existing menu layouts still fit.
+function GetEffectiveUIScale(physicalWidth, physicalHeight, requested)
+  local maxScale = math.min(physicalWidth / 640, physicalHeight / 480)
+  if maxScale < 1 then maxScale = 1 end
+  if not requested or requested <= 0 then
+    local scale = 1
+    for _, step in ipairs(UIScaleSteps) do
+      if step <= maxScale + 0.0001 then scale = step else break end
+    end
+    return scale
+  end
+  local scale = math.max(1, requested)
+  if scale > maxScale then scale = maxScale end
+  return scale
+end
+
+-- Return logical width, logical height and effective scale for a physical resolution.
+function GetLogicalResolution(physicalWidth, physicalHeight, requested)
+  local scale = GetEffectiveUIScale(physicalWidth, physicalHeight, requested)
+  local width = math.max(1, math.floor(physicalWidth / scale + 0.5))
+  local height = math.max(1, math.floor(physicalHeight / scale + 0.5))
+  if physicalWidth >= 640 and width < 640 then width = 640 end
+  if physicalHeight >= 480 and height < 480 then height = 480 end
+  local effective = 0.5 * (physicalWidth / width + physicalHeight / height)
+  return width, height, effective
+end
+
+-- Resolve the game's filter preference ("auto", "nearest" or "linear") to one
+-- of the two scaling modes supported by the engine. "auto" keeps pixel-crisp
+-- nearest filtering for integer render scales and uses linear filtering for
+-- fractional scales.
+function ResolveVideoFilter(physicalWidth, physicalHeight, requested, filter)
+  if filter == "nearest" or filter == "linear" then
+    return filter
+  end
+  local width, height = GetLogicalResolution(physicalWidth, physicalHeight, requested)
+  local sx = width > 0 and physicalWidth / width or 1
+  local sy = height > 0 and physicalHeight / height or 1
+  local function isInteger(v)
+    return math.abs(v - math.floor(v + 0.5)) <= 0.01
+  end
+  if isInteger(sx) and isInteger(sy) then
+    return "nearest"
+  end
+  return "linear"
+end
+
 wc2 = {preferences = {}}
 Load("preferences.lua")
 local defaultPreferences = {
@@ -433,6 +484,8 @@ local defaultPreferences = {
 	VideoFullScreen = false,
 	VideoHeight = 480,
 	VideoWidth = 640,
+	UIScale = 0,                    --  0 = automatic UI/render scale, otherwise 1..4
+	VideoFilter = "auto",           --  "auto", "nearest" or "linear"
 	VideoShader = "none",
 	ViewportMode = 0,
 	ServerList = {},
@@ -510,8 +563,26 @@ SetMouseScrollSpeedDefault(wc2.preferences.MouseScrollSpeedDefault)
 SetMusicEnabled(wc2.preferences.MusicEnabled)
 SetMusicVolume(wc2.preferences.MusicVolume)
 SetTranslationsFiles(wc2.preferences.StratagusTranslation, wc2.preferences.GameTranslation)
+-- UI scale is implemented with the engine's existing logical-resolution support:
+-- the game is rendered at the logical resolution while the window/fullscreen
+-- stays at the physical resolution and SDL scales the frame to it.
+local physicalVideoWidth = wc2.preferences.VideoWidth or 640
+local physicalVideoHeight = wc2.preferences.VideoHeight or 480
+local logicalVideoWidth, logicalVideoHeight = GetLogicalResolution(
+  physicalVideoWidth, physicalVideoHeight, wc2.preferences.UIScale or 0)
+local useCommandLineResolution = (Video.Width or 0) > 0 and (Video.Height or 0) > 0
+if not useCommandLineResolution and not wc2.preferences.VideoFullScreen then
+  SetWindowSize(physicalVideoWidth, physicalVideoHeight)
+end
 SetVideoFullScreen(wc2.preferences.VideoFullScreen)
-SetVideoResolution(wc2.preferences.VideoWidth, wc2.preferences.VideoHeight)
+if not useCommandLineResolution then
+  SetVideoResolution(logicalVideoWidth, logicalVideoHeight)
+end
+if SetVideoScaleQuality then
+  SetVideoScaleQuality(ResolveVideoFilter(
+    physicalVideoWidth, physicalVideoHeight, wc2.preferences.UIScale or 0,
+    wc2.preferences.VideoFilter or "auto"))
+end
 
 UI.ButtonPanel.ShowCommandKey = wc2.preferences.ShowCommandKey
 Preference.MineNotifications = wc2.preferences.MineNotifications
